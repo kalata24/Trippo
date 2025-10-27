@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trippo - Your AI Trip Planner</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Plan your perfect trip with AI - Get personalized day-by-day itineraries, directions, and booking links!">
+    <meta name="theme-color" content="#58CC02">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Trippo">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlRyaXBwbyAtIEFJIFRyaXAgUGxhbm5lciIsCiAgInNob3J0X25hbWUiOiAiVHJpcHBvIiwKICAic3RhcnRfdXJsIjogIi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNCOEQ5QzQiLAogICJ0aGVtZV9jb2xvciI6ICIjNThDQzAyIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJyUzRSUzQ3RleHQgeT0nLjllbScgZm9udC1zaXplPSc5MCclM0UlRjAlOUYlOTclQkElM0MvdGV4dCUzRSUzQy9zdmclM0UiLAogICAgICAic2l6ZXMiOiAiMTkyeDE5MiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9LAogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB2aWV3Qm94PScwIDAgMTAwIDEwMCclM0UlM0N0ZXh0IHk9Jy45ZW0nIGZvbnQtc2l6ZT0nOTAnJTNFJUYwJTlGJTk3JUJBJTNDL3RleHQlM0UlM0Mvc3ZnJTNFIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9zdmcreG1sIgogICAgfQogIF0sCiAgImRlc2NyaXB0aW9uIjogIlBsYW4geW91ciBwZXJmZWN0IHRyaXAgd2l0aCBBSSAtIEdldCBwZXJzb25hbGl6ZWQgZGF5LWJ5LWRheSBpdGluZXJhcmllcywgZGlyZWN0aW9ucywgYW5kIGJvb2tpbmcgbGlua3MhIiwKICAiY2F0ZWdvcmllcyI6IFsidHJhdmVsIiwgInByb2R1Y3Rpdml0eSJdCn0=">
+
+    <!-- TailwindCSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SheetJS library for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        /* Custom styling to match the Duolingo-style design */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #B8D9C4 0%, #A8C9B4 100%);
+            min-height: 100vh;
+        }
+
+        /* Color scheme matching the mockups */
+        :root {
+            --bg-green: #B8D9C4;
+            --card-cream: #F5F1E3;
+            --orange: #F5A623;
+            --dark-teal: #2D5F5D;
+            --light-green: #D4E9D8;
+        }
+
+        /* Make inputs look fun and modern */
+        input, select {
+            font-size: 16px !important; /* Prevents zoom on mobile */
+        }
+
+        /* Rounded card style like mockups */
+        .card {
+            background: var(--card-cream);
+            border-radius: 24px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Orange button style */
+        .btn-orange {
+            background: var(--orange);
+            color: white;
+            font-weight: bold;
+            font-size: 1.25rem;
+            padding: 16px 32px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+        }
+
+        .btn-orange:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(245, 166, 35, 0.4);
+        }
+
+        /* Green button style */
+        .btn-green {
+            background: #4A9D6F;
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-green:hover {
+            background: #3d8660;
+            transform: scale(1.02);
+        }
+
+        /* Back button style */
+        .btn-back {
+            background: #E0E0E0;
+            color: var(--dark-teal);
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back:hover {
+            background: #D0D0D0;
+            transform: scale(1.02);
+        }
+
+        /* Day card that can expand */
+        .day-card {
+            background: var(--card-cream);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .day-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .day-card.expanded {
+            cursor: default;
+        }
+
+        /* Input field styling */
+        .input-field {
+            background: var(--card-cream);
+            border: 3px solid #D4E9D8;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 16px;
+            width: 100%;
+            color: var(--dark-teal);
+            font-weight: 600;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--orange);
+        }
+
+        /* Progress tabs at top */
+        .progress-tab {
+            background: #5A8F70;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            opacity: 0.6;
+        }
+
+        .progress-tab.active {
+            background: #4A9D6F;
+            opacity: 1;
+        }
+
+        /* Icon circles */
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            background: var(--orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        /* Selectable items (food & traits) */
+        .selectable-item {
+            background: var(--card-cream);
+            border: 3px solid #D4E9D8;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .selectable-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .selectable-item.selected {
+            border-color: var(--orange);
+            background: #FFF5E6;
+            transform: scale(1.05);
+        }
+
+        .selectable-item .emoji {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .selectable-item .label {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--dark-teal);
+        }
+
+        .selection-counter {
+            background: var(--orange);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        /* Special selection button (Local Food / Local Culture) */
+        .selectable-item.special {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border: 3px solid #FF8C00;
+            padding: 20px;
+        }
+
+        .selectable-item.special .emoji {
+            font-size: 56px;
+        }
+
+        .selectable-item.special .label {
+            font-size: 16px;
+        }
+
+        .selectable-item.special:hover {
+            transform: translateY(-6px);
+        }
+
+        .selectable-item.special.selected {
+            border-color: #FF4500;
+            box-shadow: 0 8px 24px rgba(255, 140, 0, 0.4);
+        }
+
+        /* Enhanced metrics styling */
+        .metric-badge {
+            background: white;
+            border: 3px solid var(--orange);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            color: var(--dark-teal);
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.2);
+        }
+
+        /* Activity icon style */
+        .activity-icon {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+
+        /* Loading spinner */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            border: 4px solid rgba(74, 157, 111, 0.3);
+            border-top-color: #4A9D6F;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Fade animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Mascot positioning */
+        .mascot {
+            max-width: 200px;
+            height: auto;
+        }
+
+        /* Hide/show utility */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Dark mode - keep same colors as light mode */
+        .dark {
+            background: linear-gradient(180deg, #B8D9C4 0%, #A8C9B4 100%);
+        }
+
+        .dark .card,
+        .dark .day-card,
+        .dark .input-field {
+            background: var(--card-cream);
+            color: var(--dark-teal);
+        }
+
+        .dark .input-field {
+            border-color: #D4E9D8;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div class="min-h-screen pb-20 px-4 py-6">
+        <div class="max-w-md mx-auto">
+
+            <!-- WELCOME PAGE -->
+            <div id="welcomePage" class="fade-in">
+                <div class="card p-8 text-center">
+                    <h1 class="text-5xl font-bold mb-4" style="color: var(--dark-teal)">
+                        Welcome to Trippo! ✈️
+                    </h1>
+                    <p class="text-xl mb-6" style="color: var(--dark-teal); opacity: 0.8;">
+                        Your AI-powered travel planning companion
+                    </p>
+
+                    <!-- Trippo Mascot - Only on Welcome Page -->
+                    <div class="my-8">
+                        <img
+                            src="https://pfst.cf2.poecdn.net/base/image/9b41b7e8520b4d62a04ba5e5639502e95b3e59428a75e943fd48dbc64268ea2a?w=258&h=293"
+                            alt="Trippo Mascot"
+                            class="mx-auto"
+                            style="max-width: 250px;"
+                        >
+                    </div>
+
+                    <p class="text-lg mb-8" style="color: var(--dark-teal);">
+                        Let's create your perfect trip in just a few steps! 🗺️✨
+                    </p>
+
+                    <button onclick="startAdventure()" class="btn-orange w-full text-2xl py-5">
+                        Start my adventure! 🚀
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 1: Destination Selection -->
+            <div id="destinationSection" class="fade-in hidden">
+                <div class="card p-8">
+                    <h2 class="text-3xl font-bold mb-8 text-center" style="color: var(--dark-teal)">
+                        Pick a destination<br>and staying period
+                    </h2>
+
+                    <form id="destinationForm" class="space-y-6">
+                        <!-- Destination -->
+                        <div>
+                            <label class="block text-lg font-bold mb-3" style="color: var(--dark-teal)">
+                                Destination
+                            </label>
+                            <select
+                                id="destination"
+                                required
+                                class="input-field"
+                                onchange="handleDestinationChange()"
+                            >
+                                <option value="">Choose a destination...</option>
+                                <option value="Paris, France">Paris, France 🇫🇷</option>
+                                <option value="Rome, Italy">Rome, Italy 🇮🇹</option>
+                                <option value="Barcelona, Spain">Barcelona, Spain 🇪🇸</option>
+                                <option value="London, England">London, England 🇬🇧</option>
+                                <option value="Dubai, UAE">Dubai, UAE 🇦🇪</option>
+                                <option value="New York, USA">New York, USA 🇺🇸</option>
+                                <option value="Tokyo, Japan">Tokyo, Japan 🇯🇵</option>
+                                <option value="Bali, Indonesia">Bali, Indonesia 🇮🇩</option>
+                                <option value="Istanbul, Turkey">Istanbul, Turkey 🇹🇷</option>
+                                <option value="Amsterdam, Netherlands">Amsterdam, Netherlands 🇳🇱</option>
+                                <option value="Bangkok, Thailand">Bangkok, Thailand 🇹🇭</option>
+                                <option value="Prague, Czech Republic">Prague, Czech Republic 🇨🇿</option>
+                                <option value="Santorini, Greece">Santorini, Greece 🇬🇷</option>
+                                <option value="Lisbon, Portugal">Lisbon, Portugal 🇵🇹</option>
+                                <option value="Vienna, Austria">Vienna, Austria 🇦🇹</option>
+                                <option value="Maldives">Maldives 🇲🇻</option>
+                                <option value="Sydney, Australia">Sydney, Australia 🇦🇺</option>
+                                <option value="Singapore">Singapore 🇸🇬</option>
+                                <option value="Cairo, Egypt">Cairo, Egypt 🇪🇬</option>
+                                <option value="Marrakech, Morocco">Marrakech, Morocco 🇲🇦</option>
+                                <option value="OTHER">Other (Enter manually) ✍️</option>
+                            </select>
+
+                            <!-- Custom destination input (shows when "Other" is selected) -->
+                            <input
+                                type="text"
+                                id="customDestination"
+                                placeholder="Enter your destination (e.g., Miami, USA)"
+                                class="input-field mt-4 hidden"
+                            >
+                        </div>
+
+                        <!-- Duration -->
+                        <div>
+                            <label class="block text-lg font-bold mb-3" style="color: var(--dark-teal)">
+                                Staying Period
+                            </label>
+                            <input
+                                type="number"
+                                id="duration"
+                                required
+                                min="1"
+                                max="30"
+                                placeholder="5"
+                                class="input-field"
+                            >
+                            <p class="text-sm mt-2" style="color: var(--dark-teal); opacity: 0.7;">Maximum 30 days</p>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex gap-3 mt-6">
+                            <button type="button" onclick="goBack('welcomePage')" class="btn-back flex-1">
+                                ← Back
+                            </button>
+                            <button type="submit" class="btn-orange flex-1">
+                                Continue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- STEP 2: Food Preferences -->
+            <div id="foodSection" class="fade-in hidden">
+                <div class="card p-8">
+                    <h2 class="text-3xl font-bold mb-4 text-center" style="color: var(--dark-teal)">
+                        Pick your favorite foods
+                    </h2>
+                    <p class="text-center mb-6" style="color: var(--dark-teal); opacity: 0.8;">
+                        Select up to 3 foods you love
+                    </p>
+
+                    <div class="text-center mb-6">
+                        <span class="selection-counter" id="foodCounter">0 / 3 selected</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6" id="foodGrid">
+                        <!-- Food items will be added by JavaScript -->
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button type="button" onclick="goBack('destinationSection')" class="btn-back flex-1">
+                            ← Back
+                        </button>
+                        <button onclick="submitFoodPreferences()" class="btn-orange flex-1">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Personality Traits -->
+            <div id="personalitySection" class="fade-in hidden">
+                <div class="card p-8">
+                    <h2 class="text-3xl font-bold mb-4 text-center" style="color: var(--dark-teal)">
+                        What describes you best?
+                    </h2>
+                    <p class="text-center mb-6" style="color: var(--dark-teal); opacity: 0.8;">
+                        Select up to 3 personality traits
+                    </p>
+
+                    <div class="text-center mb-6">
+                        <span class="selection-counter" id="personalityCounter">0 / 3 selected</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6" id="personalityGrid">
+                        <!-- Personality items will be added by JavaScript -->
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button type="button" onclick="goBack('foodSection')" class="btn-back flex-1">
+                            ← Back
+                        </button>
+                        <button onclick="submitPersonalityTraits()" class="btn-orange w-full flex-1">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: Personal Info Form -->
+            <div id="formSection" class="fade-in hidden">
+                <!-- Progress Tabs -->
+                <div class="flex justify-center gap-3 mb-6 overflow-x-auto">
+                    <span class="progress-tab text-xs">Destination</span>
+                    <span class="progress-tab text-xs">Foods</span>
+                    <span class="progress-tab text-xs">Personality</span>
+                    <span class="progress-tab active text-xs">Personal Info</span>
+                </div>
+
+                <div class="card p-8">
+                    <h2 class="text-3xl font-bold mb-8 text-center" style="color: var(--dark-teal)">
+                        Enter your<br>information
+                    </h2>
+
+                    <form id="tripForm" class="space-y-6">
+                        <!-- Name -->
+                        <div class="flex items-center gap-4">
+                            <div class="icon-circle">
+                                😊
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-lg font-bold mb-2" style="color: var(--dark-teal)">
+                                    Name
+                                </label>
+                                <input
+                                    type="text"
+                                    id="userName"
+                                    required
+                                    placeholder="Alex"
+                                    class="input-field"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Age -->
+                        <div class="flex items-center gap-4">
+                            <div class="icon-circle">
+                                18
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-lg font-bold mb-2" style="color: var(--dark-teal)">
+                                    Age
+                                </label>
+                                <input
+                                    type="number"
+                                    id="userAge"
+                                    required
+                                    min="1"
+                                    max="120"
+                                    placeholder="32"
+                                    class="input-field"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Birthplace -->
+                        <div class="flex items-center gap-4">
+                            <div class="icon-circle">
+                                📍
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-lg font-bold mb-2" style="color: var(--dark-teal)">
+                                    Birthplace
+                                </label>
+                                <input
+                                    type="text"
+                                    id="birthplace"
+                                    required
+                                    placeholder="United States"
+                                    class="input-field"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex gap-3 mt-6">
+                            <button type="button" onclick="goBack('personalitySection')" class="btn-back flex-1">
+                                ← Back
+                            </button>
+                            <button type="submit" class="btn-orange flex-1">
+                                Organize my trip
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- STEP 3: Loading Screen -->
+            <div id="loadingSection" class="hidden">
+                <div class="card p-12 text-center">
+                    <div class="spinner mx-auto mb-6"></div>
+                    <h3 class="text-2xl font-bold mb-3" style="color: var(--dark-teal)">
+                        Creating Your Perfect Trip!
+                    </h3>
+                    <p class="text-lg" style="color: var(--dark-teal); opacity: 0.7;">
+                        Trippo is planning amazing places for you...
+                    </p>
+                </div>
+            </div>
+
+            <!-- STEP 4: Results Screen with Expandable Days -->
+            <div id="resultsSection" class="hidden">
+                <div class="card p-6">
+                    <!-- Destination Header -->
+                    <h2 class="text-4xl font-bold text-center mb-6" style="color: var(--dark-teal)" id="destinationHeader">
+                        Rome
+                    </h2>
+
+                    <!-- Day Cards Container -->
+                    <div id="dayCardsContainer">
+                        <!-- Day cards will be inserted here by JavaScript -->
+                    </div>
+
+                    <!-- Personalized Greeting Card -->
+                    <div class="card p-6 mt-6" style="background: linear-gradient(135deg, #FFF5E6 0%, #FFE8CC 100%); border: 3px solid var(--orange);">
+                        <div class="text-center">
+                            <h3 class="text-2xl font-bold mb-3" style="color: var(--dark-teal)">
+                                Have an Amazing Trip, <span id="greetingName"></span>! 🎉
+                            </h3>
+                            <p class="text-lg mb-2" style="color: var(--dark-teal);" id="personalizedMessage">
+                                <!-- Personalized message will be inserted here -->
+                            </p>
+                            <p class="text-base" style="color: var(--dark-teal); opacity: 0.8;">
+                                Enjoy every moment! ✨
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                        <button onclick="exportTripPlan()" class="btn-green flex-1 flex items-center justify-center gap-2">
+                            <span style="font-size: 20px;">📥</span>
+                            <span>Download Trip Plan</span>
+                        </button>
+                        <button onclick="resetApp()" class="btn-green flex-1 flex items-center justify-center gap-2">
+                            <span style="font-size: 20px;">🔄</span>
+                            <span>Plan Another Trip</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Screen -->
+            <div id="errorSection" class="hidden">
+                <div class="card p-6" style="border: 3px solid #ff6b6b;">
+                    <h3 class="text-2xl font-bold mb-3 text-center" style="color: #ff6b6b;">
+                        ⚠️ Oops! Something went wrong
+                    </h3>
+                    <p class="text-center mb-4" style="color: var(--dark-teal);" id="errorMessage"></p>
+                    <button onclick="resetApp()" class="btn-orange w-full">
+                        Try Again
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // JAVASCRIPT - This makes everything work!
+        // ============================================
+
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            document.documentElement.classList.toggle('dark', event.matches);
+        });
+
+        // Global variables to store user data
+        let userData = {
+            destination: '',
+            duration: 0,
+            userName: '',
+            userAge: 0,
+            birthplace: '',
+            foods: [],
+            personality: []
+        };
+
+        // Food options
+        const foodOptions = [
+            { emoji: '🍔', label: 'Burger' },
+            { emoji: '🌭', label: 'Hot Dog' },
+            { emoji: '🍕', label: 'Pizza' },
+            { emoji: '🍝', label: 'Pasta' },
+            { emoji: '🥩', label: 'Steak' },
+            { emoji: '🌯', label: 'Kebab' },
+            { emoji: '🍜', label: 'Ramen' },
+            { emoji: '🍣', label: 'Sushi' },
+            { emoji: '🥗', label: 'Salad' },
+            { emoji: '🍰', label: 'Dessert' }
+        ];
+
+        // Personality traits
+        const personalityOptions = [
+            { emoji: '🎉', label: 'Party Lover' },
+            { emoji: '🛋️', label: 'Couch Potato' },
+            { emoji: '🤫', label: 'Introverted' },
+            { emoji: '🎸', label: 'Concert Fan' },
+            { emoji: '⚽', label: 'Sports Enjoyer' },
+            { emoji: '🎨', label: 'Art Lover' },
+            { emoji: '📚', label: 'Bookworm' },
+            { emoji: '🏔️', label: 'Adventurer' },
+            { emoji: '🍷', label: 'Foodie' },
+            { emoji: '📸', label: 'Photographer' }
+        ];
+
+        // ============================================
+        // Initialize food and personality grids on page load
+        // ============================================
+        window.addEventListener('DOMContentLoaded', function() {
+            initializeFoodGrid();
+            initializePersonalityGrid();
+        });
+
+        function startAdventure() {
+            showSection('destinationSection');
+        }
+
+        function goBack(sectionId) {
+            showSection(sectionId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleDestinationChange() {
+            const select = document.getElementById('destination');
+            const customInput = document.getElementById('customDestination');
+
+            if (select.value === 'OTHER') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+                customInput.value = '';
+            }
+        }
+
+        function initializeFoodGrid() {
+            const grid = document.getElementById('foodGrid');
+
+            // Add regular food options
+            foodOptions.forEach((food, index) => {
+                const item = document.createElement('div');
+                item.className = 'selectable-item';
+                item.dataset.index = index;
+                item.innerHTML = `
+                    <span class="emoji">${food.emoji}</span>
+                    <span class="label">${food.label}</span>
+                `;
+                item.onclick = () => toggleFoodSelection(index);
+                grid.appendChild(item);
+            });
+
+            // Add special "Local Food" button
+            const localFood = document.createElement('div');
+            localFood.className = 'selectable-item special';
+            localFood.dataset.index = 'local';
+            localFood.innerHTML = `
+                <span class="emoji">🌍</span>
+                <span class="label">Local Food</span>
+            `;
+            localFood.onclick = () => toggleFoodSelection('local');
+            grid.appendChild(localFood);
+        }
+
+        function initializePersonalityGrid() {
+            const grid = document.getElementById('personalityGrid');
+
+            // Add regular personality options
+            personalityOptions.forEach((trait, index) => {
+                const item = document.createElement('div');
+                item.className = 'selectable-item';
+                item.dataset.index = index;
+                item.innerHTML = `
+                    <span class="emoji">${trait.emoji}</span>
+                    <span class="label">${trait.label}</span>
+                `;
+                item.onclick = () => togglePersonalitySelection(index);
+                grid.appendChild(item);
+            });
+
+            // Add special "Local Culture" button
+            const localCulture = document.createElement('div');
+            localCulture.className = 'selectable-item special';
+            localCulture.dataset.index = 'local';
+            localCulture.innerHTML = `
+                <span class="emoji">🏛️</span>
+                <span class="label">Local Culture</span>
+            `;
+            localCulture.onclick = () => togglePersonalitySelection('local');
+            grid.appendChild(localCulture);
+        }
+
+        // ============================================
+        // STEP 1: Handle Destination Form
+        // ============================================
+        document.getElementById('destinationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const destinationSelect = document.getElementById('destination').value;
+            const customDestination = document.getElementById('customDestination').value.trim();
+
+            // Use custom destination if "Other" is selected
+            if (destinationSelect === 'OTHER') {
+                if (!customDestination) {
+                    showCustomAlert('Please enter your destination!');
+                    return;
+                }
+                userData.destination = customDestination;
+            } else {
+                userData.destination = destinationSelect;
+            }
+
+            userData.duration = parseInt(document.getElementById('duration').value);
+
+            if (!userData.destination || !userData.duration) {
+                showCustomAlert('Please fill in all fields!');
+                return;
+            }
+
+            // Move to food preferences
+            showSection('foodSection');
+        });
+
+        // ============================================
+        // STEP 2: Food Selection
+        // ============================================
+        function toggleFoodSelection(index) {
+            const selector = index === 'local' ? '#foodGrid .selectable-item[data-index="local"]' : `#foodGrid .selectable-item[data-index="${index}"]`;
+            const item = document.querySelector(selector);
+
+            if (!item) return;
+
+            if (item.classList.contains('selected')) {
+                // Deselect
+                item.classList.remove('selected');
+                userData.foods = userData.foods.filter(i => i !== index);
+            } else {
+                // Select if under limit
+                if (userData.foods.length < 3) {
+                    item.classList.add('selected');
+                    userData.foods.push(index);
+                } else {
+                    showCustomAlert('You can only select up to 3 foods!');
+                }
+            }
+
+            updateFoodCounter();
+        }
+
+        function updateFoodCounter() {
+            document.getElementById('foodCounter').textContent = `${userData.foods.length} / 3 selected`;
+        }
+
+        function submitFoodPreferences() {
+            if (userData.foods.length === 0) {
+                showCustomAlert('Please select at least 1 food!');
+                return;
+            }
+            showSection('personalitySection');
+        }
+
+        // ============================================
+        // STEP 3: Personality Selection
+        // ============================================
+        function togglePersonalitySelection(index) {
+            const selector = index === 'local' ? '#personalityGrid .selectable-item[data-index="local"]' : `#personalityGrid .selectable-item[data-index="${index}"]`;
+            const item = document.querySelector(selector);
+
+            if (!item) return;
+
+            if (item.classList.contains('selected')) {
+                // Deselect
+                item.classList.remove('selected');
+                userData.personality = userData.personality.filter(i => i !== index);
+            } else {
+                // Select if under limit
+                if (userData.personality.length < 3) {
+                    item.classList.add('selected');
+                    userData.personality.push(index);
+                } else {
+                    showCustomAlert('You can only select up to 3 personality traits!');
+                }
+            }
+
+            updatePersonalityCounter();
+        }
+
+        function updatePersonalityCounter() {
+            document.getElementById('personalityCounter').textContent = `${userData.personality.length} / 3 selected`;
+        }
+
+        function submitPersonalityTraits() {
+            if (userData.personality.length === 0) {
+                showCustomAlert('Please select at least 1 personality trait!');
+                return;
+            }
+            showSection('formSection');
+        }
+
+        // ============================================
+        // STEP 4: Handle Personal Info Form and Start AI
+        // ============================================
+        document.getElementById('tripForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            userData.userName = document.getElementById('userName').value.trim();
+            userData.userAge = parseInt(document.getElementById('userAge').value);
+            userData.birthplace = document.getElementById('birthplace').value.trim();
+
+            if (!userData.userName || !userData.userAge || !userData.birthplace) {
+                showCustomAlert('Please fill in all fields!');
+                return;
+            }
+
+            // Show loading screen
+            showSection('loadingSection');
+
+            // Set destination header
+            document.getElementById('destinationHeader').textContent = userData.destination;
+
+            // Generate trip plan with AI
+            await generateTripPlan();
+        });
+
+        // ============================================
+        // STEP 3: AI Handler
+        // ============================================
+        let fullTripContent = '';
+
+        window.Poe.registerHandler("trip-planner-handler", (result, context) => {
+            const msg = result.responses[0];
+
+            if (msg.status === "error") {
+                showError("AI couldn't create your trip: " + msg.statusText);
+                return;
+            }
+
+            if (msg.status === "incomplete") {
+                fullTripContent = msg.content;
+            }
+
+            if (msg.status === "complete") {
+                fullTripContent = msg.content;
+                parseTripPlan(fullTripContent);
+                createPersonalizedGreeting();
+                showSection('resultsSection');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // ============================================
+        // STEP 4: Generate Trip Plan via AI
+        // ============================================
+        async function generateTripPlan() {
+            // Get selected food preferences
+            const selectedFoods = userData.foods.map(i => {
+                if (i === 'local') return `Local cuisine from ${userData.destination}`;
+                return foodOptions[i].label;
+            }).join(', ');
+
+            // Get selected personality traits
+            const selectedTraits = userData.personality.map(i => {
+                if (i === 'local') return 'Exploring local culture';
+                return personalityOptions[i].label;
+            }).join(', ');
+
+            const prompt = `@Claude-Sonnet-4.5 You are Trippo, a professional travel planner. Create a detailed day-by-day trip itinerary.
+
+**Traveler Info:**
+- Name: ${userData.userName}
+- Age: ${userData.userAge}
+- From: ${userData.birthplace}
+- Destination: ${userData.destination}
+- Duration: ${userData.duration} days
+- Favorite Foods: ${selectedFoods}
+- Personality: ${selectedTraits}
+
+**Instructions:**
+IMPORTANT: Tailor restaurant and activity recommendations based on their food preferences (${selectedFoods}) and personality (${selectedTraits}).
+Create a ${userData.duration}-day itinerary. For EACH day, provide this EXACT structure:
+
+## Day X: [Theme/Title]
+
+### Activities:
+- [Activity 1 name (e.g., Eiffel Tower visit)] - [time] minutes
+- [Activity 2 name (e.g., Lunch at Le Marais)] - [time] minutes
+- [Activity 3 name (e.g., Louvre Museum tour)] - [time] minutes
+- [Activity 4 name] - [time] minutes
+(Include 4-6 activities per day. Use clear place names for easy identification.)
+
+### Daily Stats:
+- ⏱️ Total time: [X]h [Y]m
+- 📍 Distance: [X.X] km
+- 👟 Steps: [X,XXX] steps
+
+---
+
+**IMPORTANT FORMAT RULES:**
+1. Use clear, specific place names (e.g., "Colosseum", "Eiffel Tower", not just "historic site")
+2. For attractions/landmarks that need tickets, include the full name
+3. No emoji icons before activity names - just the activity name
+4. Keep activities simple: "[Place Name] - [duration] minutes"
+5. Start with "## Day 1:" immediately, no introduction
+
+Provide ONLY the itinerary for ALL ${userData.duration} days.`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: "trip-planner-handler",
+                    stream: false,
+                    openChat: false
+                });
+            } catch (err) {
+                showError("Failed to create trip plan: " + err.message);
+            }
+        }
+
+        // ============================================
+        // STEP 5: Parse AI Response into Day Cards
+        // ============================================
+        function parseTripPlan(content) {
+            const container = document.getElementById('dayCardsContainer');
+            container.innerHTML = '';
+
+            // Split by day headers (## Day X:)
+            const dayRegex = /## Day (\d+):(.*?)(?=## Day \d+:|$)/gs;
+            const days = [];
+            let match;
+
+            while ((match = dayRegex.exec(content)) !== null) {
+                const dayNum = match[1];
+                const dayContent = match[2].trim();
+                days.push({ dayNum, dayContent });
+            }
+
+            // Create day cards
+            days.forEach((day, index) => {
+                const dayCard = createDayCard(day.dayNum, day.dayContent, index === 0);
+                container.appendChild(dayCard);
+            });
+        }
+
+        // ============================================
+        // STEP 6: Create Expandable Day Card
+        // ============================================
+        function createDayCard(dayNum, content, isFirstDay) {
+            const card = document.createElement('div');
+            card.className = 'day-card';
+
+            // Extract title
+            const titleMatch = content.match(/^(.*?)(\n|$)/);
+            const title = titleMatch ? titleMatch[1].trim() : `Day ${dayNum}`;
+
+            // Parse stats
+            const timeMatch = content.match(/Total time:\s*(\d+)h?\s*(\d+)?m?/i) || content.match(/⏱️.*?(\d+)h?\s*(\d+)?m?/i);
+            const distanceMatch = content.match(/Distance:\s*([\d.]+)\s*km/i) || content.match(/📍.*?([\d.]+)\s*km/i);
+            const stepsMatch = content.match(/Steps:\s*([\d,]+)/i) || content.match(/👟.*?([\d,]+)/i);
+
+            const timeStr = timeMatch ? `${timeMatch[1]}h ${timeMatch[2] || '0'}m` : '3h 20m';
+            const distanceStr = distanceMatch ? `${distanceMatch[1]} km` : '4.1 km';
+            const stepsStr = stepsMatch ? `${stepsMatch[1]} steps` : '6,000 steps';
+
+            // Create collapsed view
+            card.innerHTML = `
+                <div class="day-header" onclick="toggleDay(this)">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold" style="color: var(--dark-teal)">Day ${dayNum}</h3>
+                        <span class="text-2xl arrow">►</span>
+                    </div>
+                    ${!isFirstDay ? '' : `<p class="text-sm mt-2" style="color: var(--dark-teal); opacity: 0.7;">Tap a card to expand</p>`}
+                </div>
+                <div class="day-details hidden">
+                    <h4 class="text-xl font-bold mb-4 mt-4" style="color: var(--dark-teal)">${title}</h4>
+                    <div class="day-content mb-4" style="color: var(--dark-teal);">
+                        ${formatDayContent(content, dayNum)}
+                    </div>
+                    <div class="flex gap-3 mb-6 flex-wrap justify-center">
+                        <span class="metric-badge text-base">⏱️ ${timeStr}</span>
+                        <span class="metric-badge text-base">📍 ${distanceStr}</span>
+                        <span class="metric-badge text-base">👟 ${stepsStr}</span>
+                    </div>
+                    <div id="day-${dayNum}-buttons" class="space-y-2">
+                        <!-- Buttons will be inserted here -->
+                    </div>
+                </div>
+            `;
+
+            // Add buttons after card is created
+            setTimeout(() => addDayButtons(dayNum), 100);
+
+            return card;
+        }
+
+        // Format day content to display nicely
+        function formatDayContent(content, dayNum) {
+            const lines = content.split('\n');
+            let html = '<div class="space-y-3">';
+            let activities = [];
+
+            lines.forEach(line => {
+                line = line.trim();
+                // Skip link lines, stats lines
+                if (line.includes('[Google Maps') || line.includes('[Book Tickets]') ||
+                    line.includes('https://') || line.includes('Total time:') ||
+                    line.includes('Distance:') || line.includes('Steps:') ||
+                    line.startsWith('⏱️') || line.startsWith('📍') || line.startsWith('👟')) {
+                    return;
+                }
+                if (line.startsWith('- ') || line.startsWith('* ')) {
+                    const activity = line.substring(2).trim();
+                    // Remove leading emojis/icons from activity text
+                    const cleanActivity = activity.replace(/^[🏛️🗼🚶🍜🍽️🍸🎭🎨⛪🌳💧🍕🍝🍦🍳📍🗺️👟⏱️]+\s*/, '');
+
+                    // Extract place name and check if it needs tickets
+                    const placeMatch = cleanActivity.match(/^([^-]+)/);
+                    if (placeMatch) {
+                        const placeName = placeMatch[1].trim();
+                        activities.push({ name: placeName, full: cleanActivity });
+                    }
+
+                    // Determine appropriate emoji based on activity type
+                    const emoji = getActivityEmoji(cleanActivity);
+
+                    html += `<div class="flex items-start gap-2 text-base">
+                        <span class="text-xl" style="min-width: 24px;">${emoji}</span>
+                        <span>${cleanActivity}</span>
+                    </div>`;
+                }
+            });
+
+            html += '</div>';
+
+            // Store activities for this day for later use in buttons
+            window[`day${dayNum}Activities`] = activities;
+
+            return html;
+        }
+
+        // Get appropriate emoji for activity
+        function getActivityEmoji(text) {
+            const lower = text.toLowerCase();
+
+            // Food & Dining
+            if (lower.includes('breakfast')) return '🍳';
+            if (lower.includes('lunch')) return '🍽️';
+            if (lower.includes('dinner')) return '🍝';
+            if (lower.includes('coffee') || lower.includes('café') || lower.includes('cafe')) return '☕';
+            if (lower.includes('dessert') || lower.includes('gelato') || lower.includes('ice cream')) return '🍦';
+            if (lower.includes('restaurant') || lower.includes('eat')) return '🍴';
+
+            // Attractions & Activities
+            if (lower.includes('museum')) return '🏛️';
+            if (lower.includes('tower') || lower.includes('eiffel')) return '🗼';
+            if (lower.includes('church') || lower.includes('cathedral') || lower.includes('basilica')) return '⛪';
+            if (lower.includes('palace') || lower.includes('castle')) return '🏰';
+            if (lower.includes('park') || lower.includes('garden')) return '🌳';
+            if (lower.includes('beach')) return '🏖️';
+            if (lower.includes('concert') || lower.includes('music') || lower.includes('opera')) return '🎵';
+            if (lower.includes('theater') || lower.includes('theatre') || lower.includes('show')) return '🎭';
+            if (lower.includes('gallery') || lower.includes('art')) return '🎨';
+            if (lower.includes('shopping') || lower.includes('market')) return '🛍️';
+
+            // Activities
+            if (lower.includes('walk') || lower.includes('stroll')) return '🚶';
+            if (lower.includes('bike') || lower.includes('cycle')) return '🚲';
+            if (lower.includes('boat') || lower.includes('cruise')) return '⛵';
+            if (lower.includes('photo') || lower.includes('viewpoint')) return '📸';
+
+            // Default
+            return '📍';
+        }
+
+        // Add direction and ticket buttons for a day
+        function addDayButtons(dayNum) {
+            const activities = window[`day${dayNum}Activities`] || [];
+            const container = document.getElementById(`day-${dayNum}-buttons`);
+
+            if (!container || activities.length === 0) return;
+
+            // Create directions button with waypoints
+            const waypoints = activities.map(a => a.name).join('|');
+            const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(activities[activities.length - 1].name)}&waypoints=${encodeURIComponent(waypoints)}`;
+
+            const directionsBtn = document.createElement('a');
+            directionsBtn.href = directionsUrl;
+            directionsBtn.target = '_blank';
+            directionsBtn.className = 'btn-green flex items-center justify-center gap-2 w-full';
+            directionsBtn.innerHTML = `
+                <span style="font-size: 20px;">🗺️</span>
+                <span>Get Directions for Day ${dayNum}</span>
+            `;
+            container.appendChild(directionsBtn);
+
+            // Add ticket buttons for attractions (places that typically need tickets)
+            const attractionKeywords = ['tower', 'museum', 'palace', 'cathedral', 'basilica', 'gallery', 'colosseum', 'temple', 'castle', 'monument', 'opera', 'theater', 'theatre', 'park', 'zoo', 'aquarium', 'show'];
+
+            activities.forEach(activity => {
+                const needsTicket = attractionKeywords.some(keyword =>
+                    activity.name.toLowerCase().includes(keyword)
+                );
+
+                if (needsTicket) {
+                    const ticketBtn = document.createElement('a');
+                    ticketBtn.href = `https://www.getyourguide.com/s/?q=${encodeURIComponent(activity.name + ' ' + userData.destination)}`;
+                    ticketBtn.target = '_blank';
+                    ticketBtn.className = 'btn-green flex items-center justify-center gap-2 w-full text-sm';
+                    ticketBtn.innerHTML = `
+                        <span style="font-size: 18px;">🎫</span>
+                        <span>Book: ${activity.name}</span>
+                    `;
+                    container.appendChild(ticketBtn);
+                }
+            });
+        }
+
+        // Toggle day card expansion
+        function toggleDay(header) {
+            const card = header.parentElement;
+            const details = card.querySelector('.day-details');
+            const arrow = header.querySelector('.arrow');
+
+            const isHidden = details.classList.contains('hidden');
+
+            if (isHidden) {
+                details.classList.remove('hidden');
+                arrow.textContent = '▼';
+                card.classList.add('expanded');
+            } else {
+                details.classList.add('hidden');
+                arrow.textContent = '►';
+                card.classList.remove('expanded');
+            }
+        }
+
+        // Create personalized greeting
+        function createPersonalizedGreeting() {
+            document.getElementById('greetingName').textContent = userData.userName;
+
+            // Create playful message mentioning age and birthplace
+            const messages = [
+                `At ${userData.userAge}, you're the perfect age to explore ${userData.destination}! Coming all the way from ${userData.birthplace} makes this adventure even more special! 🌍`,
+                `We crafted this ${userData.duration}-day adventure keeping in mind you're ${userData.userAge} and traveling from ${userData.birthplace}! 🎒`,
+                `This trip is specially designed for a ${userData.userAge}-year-old explorer from ${userData.birthplace}! Get ready for unforgettable memories! 🗺️`,
+                `${userData.birthplace} to ${userData.destination} - what an incredible journey for someone who's ${userData.userAge}! 🚀`,
+                `Age ${userData.userAge} is perfect for this adventure! Your friends back in ${userData.birthplace} will be so jealous! 😎`
+            ];
+
+            // Pick a random message
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('personalizedMessage').textContent = randomMessage;
+        }
+
+        // Export trip plan as Excel file
+        function exportTripPlan() {
+            // Get current date for filename
+            const date = new Date().toISOString().split('T')[0];
+            const filename = `Trippo_${userData.destination.replace(/[^a-z0-9]/gi, '_')}_${date}.xlsx`;
+
+            // Get food and personality preferences
+            const selectedFoods = userData.foods.map(i => {
+                if (i === 'local') return `Local cuisine`;
+                return foodOptions[i].label;
+            }).join(', ');
+
+            const selectedTraits = userData.personality.map(i => {
+                if (i === 'local') return 'Local culture explorer';
+                return personalityOptions[i].label;
+            }).join(', ');
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Trip Overview
+            const overviewData = [
+                ['TRIP PLAN - ' + userData.destination],
+                ['Planned by Trippo - Your AI Travel Companion'],
+                [],
+                ['Traveler Information'],
+                ['Name', userData.userName],
+                ['Age', userData.userAge],
+                ['From', userData.birthplace],
+                ['Destination', userData.destination],
+                ['Duration', userData.duration + ' days'],
+                ['Food Preferences', selectedFoods],
+                ['Interests', selectedTraits],
+                [],
+                ['Generated on', new Date().toLocaleDateString()]
+            ];
+            const ws1 = XLSX.utils.aoa_to_sheet(overviewData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Trip Overview');
+
+            // Sheet 2: Daily Itinerary
+            const itineraryData = [
+                ['Day', 'Activity', 'Duration', 'Type', 'Directions', 'Book Tickets']
+            ];
+
+            // Parse each day's activities
+            for (let day = 1; day <= userData.duration; day++) {
+                const activities = window[`day${day}Activities`] || [];
+
+                // Create directions URL for the entire day (all waypoints)
+                const waypoints = activities.map(a => a.name).join('|');
+                const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(activities[activities.length - 1]?.name || userData.destination)}&waypoints=${encodeURIComponent(waypoints)}`;
+
+                // Add day header with directions link
+                itineraryData.push([
+                    `Day ${day}`,
+                    '',
+                    '',
+                    '',
+                    directionsUrl,
+                    ''
+                ]);
+
+                // Attraction keywords for ticket detection
+                const attractionKeywords = ['tower', 'museum', 'palace', 'cathedral', 'basilica', 'gallery', 'colosseum', 'temple', 'castle', 'monument', 'opera', 'theater', 'theatre', 'park', 'zoo', 'aquarium', 'show'];
+
+                // Add activities
+                activities.forEach(activity => {
+                    const durationMatch = activity.full.match(/(\d+)\s*minutes?/i);
+                    const duration = durationMatch ? durationMatch[1] + ' min' : '';
+
+                    // Determine activity type
+                    let type = 'Activity';
+                    const lower = activity.full.toLowerCase();
+                    if (lower.includes('breakfast') || lower.includes('lunch') || lower.includes('dinner') || lower.includes('coffee')) {
+                        type = 'Food';
+                    } else if (lower.includes('museum') || lower.includes('tower') || lower.includes('church') || lower.includes('palace')) {
+                        type = 'Attraction';
+                    } else if (lower.includes('walk') || lower.includes('stroll')) {
+                        type = 'Walking';
+                    }
+
+                    // Check if this activity needs a ticket
+                    const needsTicket = attractionKeywords.some(keyword => activity.name.toLowerCase().includes(keyword));
+                    const ticketUrl = needsTicket ? `https://www.getyourguide.com/s/?q=${encodeURIComponent(activity.name + ' ' + userData.destination)}` : '';
+
+                    itineraryData.push([
+                        '',
+                        activity.name,
+                        duration,
+                        type,
+                        '', // No individual directions for each activity
+                        ticketUrl
+                    ]);
+                });
+
+                itineraryData.push(['', '', '', '', '', '']); // Empty row between days
+            }
+
+            const ws2 = XLSX.utils.aoa_to_sheet(itineraryData);
+
+            // Make URLs clickable in Excel with blue color
+            const range = XLSX.utils.decode_range(ws2['!ref']);
+            for (let R = 1; R <= range.e.r; ++R) {
+                // Column E (Directions)
+                const cellRefE = XLSX.utils.encode_cell({ r: R, c: 4 });
+                if (ws2[cellRefE] && ws2[cellRefE].v && ws2[cellRefE].v.startsWith('http')) {
+                    ws2[cellRefE].l = { Target: ws2[cellRefE].v };
+                    ws2[cellRefE].v = 'Get Directions';
+                    ws2[cellRefE].s = {
+                        font: { color: { rgb: "0563C1" }, underline: true }
+                    };
+                }
+                // Column F (Tickets)
+                const cellRefF = XLSX.utils.encode_cell({ r: R, c: 5 });
+                if (ws2[cellRefF] && ws2[cellRefF].v && ws2[cellRefF].v.startsWith('http')) {
+                    ws2[cellRefF].l = { Target: ws2[cellRefF].v };
+                    ws2[cellRefF].v = 'Book Tickets';
+                    ws2[cellRefF].s = {
+                        font: { color: { rgb: "0563C1" }, underline: true }
+                    };
+                }
+            }
+
+            XLSX.utils.book_append_sheet(wb, ws2, 'Daily Itinerary');
+
+            // Download the file
+            XLSX.writeFile(wb, filename);
+
+            // Show success message
+            showCustomAlert('Trip plan downloaded successfully! 📥\n\nOpen it with Microsoft Excel, Google Sheets, or any spreadsheet app.');
+        }
+
+        // ============================================
+        // Helper Functions
+        // ============================================
+        function showSection(sectionId) {
+            ['welcomePage', 'destinationSection', 'foodSection', 'personalitySection', 'formSection', 'loadingSection', 'resultsSection', 'errorSection'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            showSection('errorSection');
+        }
+
+        function resetApp() {
+            userData = { destination: '', duration: 0, userName: '', userAge: 0, birthplace: '', foods: [], personality: [] };
+            document.getElementById('destinationForm').reset();
+            document.getElementById('tripForm').reset();
+            document.getElementById('customDestination').classList.add('hidden');
+
+            // Clear food selections
+            document.querySelectorAll('#foodGrid .selectable-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            updateFoodCounter();
+
+            // Clear personality selections
+            document.querySelectorAll('#personalityGrid .selectable-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            updatePersonalityCounter();
+
+            showSection('welcomePage');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="card p-6 max-w-sm w-full mx-4 text-center">
+                    <p class="text-lg mb-4" style="color: var(--dark-teal);">${message}</p>
+                    <button class="btn-orange" onclick="this.closest('.fixed').remove()">
+                        Got it!
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // ============================================
+        // PWA Installation
+        // ============================================
+        let deferredPrompt;
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            // Create inline service worker
+            const swCode = `
+                self.addEventListener('install', (event) => {
+                    self.skipWaiting();
+                });
+
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(clients.claim());
+                });
+
+                self.addEventListener('fetch', (event) => {
+                    event.respondWith(
+                        fetch(event.request).catch(() => {
+                            return new Response('Offline - Please check your connection');
+                        })
+                    );
+                });
+            `;
+
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+
+            navigator.serviceWorker.register(swUrl).then(() => {
+                console.log('Service Worker registered successfully!');
+            }).catch((error) => {
+                console.log('Service Worker registration failed:', error);
+            });
+        }
+
+        // Capture install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPrompt();
+        });
+
+        // Show install prompt
+        function showInstallPrompt() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed bottom-4 left-4 right-4 z-50 p-4';
+            modal.innerHTML = `
+                <div class="card p-6 max-w-md mx-auto" style="border: 3px solid var(--orange);">
+                    <div class="flex items-start gap-4">
+                        <div class="text-4xl">📱</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--dark-teal);">
+                                Install Trippo App
+                            </h3>
+                            <p class="text-sm mb-4" style="color: var(--dark-teal); opacity: 0.8;">
+                                Add Trippo to your home screen for quick access!
+                            </p>
+                            <div class="flex gap-2">
+                                <button onclick="installApp()" class="btn-orange flex-1">
+                                    Install Now
+                                </button>
+                                <button onclick="this.closest('.fixed').remove()" class="btn-back">
+                                    Later
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Install app
+        async function installApp() {
+            if (!deferredPrompt) {
+                showCustomAlert('Install option not available.\n\nOn Android Chrome: Menu → Add to Home Screen\nOn iOS Safari: Share → Add to Home Screen');
+                return;
+            }
+
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+
+            if (outcome === 'accepted') {
+                showCustomAlert('🎉 Trippo installed successfully!\n\nYou can now access it from your home screen!');
+            }
+
+            deferredPrompt = null;
+            document.querySelector('.fixed.bottom-4')?.remove();
+        }
+
+        // Detect if already installed
+        window.addEventListener('appinstalled', () => {
+            console.log('Trippo has been installed!');
+            deferredPrompt = null;
+        });
+    </script>
+
+</body>
+</html>
